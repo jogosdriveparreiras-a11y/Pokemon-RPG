@@ -12,7 +12,7 @@ function initial(){return {version:1,players:clone(world.players),scene:clone(wo
 let memory=null;
 async function load(){
   if(process.env.LOCAL_TEST==='1')return {state:clone(memory||initial()),etag:String(memory?.version||0)};
-  try{const b=await get(PATH,{access:'private',useCache:false});if(b?.statusCode===200){const meta=await head(PATH);const etag=meta.etag||b.blob.etag;if(!etag)throw Error('Armazenamento não retornou ETag.');return {state:JSON.parse(await new Response(b.stream).text()),etag};}}
+  try{const meta=await head(PATH);const b=await get(PATH,{access:'private',useCache:false});if(b?.statusCode===200){const etag=meta.etag||b.blob.etag;if(!etag)throw Error('Armazenamento não retornou ETag.');return {state:JSON.parse(await new Response(b.stream).text()),etag};}}
   catch(e){if(!(e instanceof BlobNotFoundError))throw e;}
   return {state:initial(),etag:null};
 }
@@ -30,23 +30,26 @@ function publicState(s,u){
   return {user:u,scene:s.scene,history:s.history,actions:{jogador1:!!s.actions.jogador1,jogador2:!!s.actions.jogador2},ownAction:s.actions[u]||'',players:Object.fromEntries(USERS.map(x=>[x,x===u?clone(s.players[x]):{name:s.players[x].name,teamSize:s.players[x].team.length}])),npcs:world.npcs,sources:world.sources,edition:world.edition,pending:s.pending?{id:s.pending.id,sent:s.pending.sent||false,error:s.pending.error||null,comment:u==='jogador1'?s.pending.comment:undefined}:null,bridge:bridge(),prUrl:'https://github.com/'+REPO+'/pull/'+PR,battle:s.battle?engine.view(s.battle,u):null,battleLogs:s.battleLogs,challenge:s.challenge,version:s.version};
 }
 function createRequest(s){
-  const id=crypto.randomUUID(),req={id,actions:s.actions,previous:s.scene,history:s.history.slice(-12),players:s.players,battleLogs:s.battleLogs.slice(-12),npcs:world.npcs,location:s.scene.location,edition:world.edition};const comment='!cena-web '+id+'\n'+JSON.stringify(req);
+  const id=crypto.randomUUID(),req={id,actions:s.actions,previous:s.scene,history:s.history.slice(-12).map(h=>({id:h.scene.id,title:h.scene.title,location:h.scene.location,actions:h.actions,summary:h.scene.blocks.map(b=>b.text).join(' ').slice(0,500)})),players:s.players,battleLogs:s.battleLogs.slice(-5).map(b=>({id:b.id,players:b.players,winner:b.winner,log:b.log.slice(-35),practice:b.practice})),npcs:world.npcs,location:s.scene.location,edition:world.edition};while(JSON.stringify(req).length>55000&&req.history.length)req.history.shift();const comment='!cena-web '+id+'\n'+JSON.stringify(req);
   s.pending={id,comment,sent:false};return id;
 }
 async function gh(path,options={}){const r=await fetch('https://api.github.com/repos/'+REPO+path,{...options,headers:{Accept:'application/vnd.github+json','User-Agent':'rpg-web-prototype','X-GitHub-Api-Version':'2022-11-28',...(process.env.GITHUB_TOKEN?{Authorization:'Bearer '+process.env.GITHUB_TOKEN}:{}),...options.headers},signal:AbortSignal.timeout(8000)});return r;}
+async function archiveToGit(s){
+ if(!bridge())return;const path='/contents/ponte/estado.json';const safe={version:s.version,players:s.players,scene:s.scene,history:s.history,battleLogs:s.battleLogs,actions:s.pending?s.actions:undefined,edition:world.edition};const data=Buffer.from(JSON.stringify(safe,null,2)).toString('base64');for(let i=0;i<3;i++){const prior=await gh(path+'?ref=main');if(!prior.ok&&prior.status!==404)throw Error('Backup GitHub: HTTP '+prior.status);const sha=prior.ok?(await prior.json()).sha:undefined;const r=await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Atualiza diário da campanha',content:data,branch:'main',...(sha?{sha}:{})})});if(r.ok)return;if(r.status!==409&&r.status!==422)throw Error('Backup GitHub: HTTP '+r.status);}throw Error('Conflito no backup GitHub.');
+}
 async function dispatch(){
   if(!bridge())return;
   const {state:s}=await load();if(!s.pending||s.pending.sent||s.pending.dispatching)return;
   const id=s.pending.id,lock=crypto.randomUUID();
   const claimed=await mutate(t=>{if(t.pending?.id!==id||t.pending.sent||t.pending.dispatching)return false;t.pending.dispatching=lock;return true;});
   if(claimed.pending?.dispatching!==lock)return;
-  try{const r=await gh('/issues/'+PR+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:s.pending.comment})});if(!r.ok)throw Error('GitHub: HTTP '+r.status);await mutate(t=>{if(t.pending?.id!==id)return false;t.pending.sent=true;delete t.pending.dispatching;delete t.pending.error;return true;});}
+  try{await archiveToGit(claimed);const r=await gh('/issues/'+PR+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:s.pending.comment})});if(!r.ok)throw Error('GitHub: HTTP '+r.status);await mutate(t=>{if(t.pending?.id!==id)return false;t.pending.sent=true;delete t.pending.dispatching;delete t.pending.error;return true;});}
   catch(e){await mutate(t=>{if(t.pending?.id!==id)return false;delete t.pending.dispatching;t.pending.error='Falha no envio: '+e.message;return true;});}
 }
 async function poll(){
   const {state:s}=await load();const id=s.pending?.id;if(!id)return s;
-  try{const r=await gh('/contents/ponte/respostas/'+id+'.json?ref=main');if(r.status===404)return s;if(!r.ok)throw Error('GitHub HTTP '+r.status);const f=await r.json();const response=JSON.parse(Buffer.from(f.content,'base64').toString('utf8'));if(response.id!==id||!Array.isArray(response.blocks)||!response.blocks.length||response.blocks.some(x=>!['narrator',...Object.keys(world.npcs)].includes(x.speaker)||typeof x.text!=='string')||typeof response.question!=='string'||typeof response.location!=='string'||typeof response.title!=='string')throw Error('Resposta narrativa fora do formato.');
-    return await mutate(t=>{if(t.pending?.id!==id)return false;t.history.push({scene:t.scene,actions:t.actions,battleLogs:t.battleLogs.slice(-3)});t.scene=response;t.actions={};t.pending=null;return true;});
+  try{const r=bridge()?await gh('/contents/ponte/respostas/'+id+'.json?ref=main'):await fetch('https://raw.githubusercontent.com/'+REPO+'/main/ponte/respostas/'+id+'.json',{signal:AbortSignal.timeout(8000),cache:'no-store'});if(r.status===404)return s;if(!r.ok)throw Error('GitHub HTTP '+r.status);const f=await r.json();const response=bridge()?JSON.parse(Buffer.from(f.content,'base64').toString('utf8')):f;if(response.id!==id||!Array.isArray(response.blocks)||!response.blocks.length||response.blocks.some(x=>!['narrator',...Object.keys(world.npcs)].includes(x.speaker)||typeof x.text!=='string')||typeof response.question!=='string'||typeof response.location!=='string'||typeof response.title!=='string')throw Error('Resposta narrativa fora do formato.');
+    const updated=await mutate(t=>{if(t.pending?.id!==id)return false;t.history.push({scene:t.scene,actions:t.actions,battleLogs:t.battleLogs.slice(-3)});t.scene=response;t.actions={};t.pending=null;return true;});if(bridge())try{await archiveToGit(updated);}catch(e){console.warn(e.message);}return updated;
   }catch(e){return {...s,pending:{...s.pending,error:'Consulta: '+e.message}};}
 }
 function validateSheet(input){
@@ -88,6 +91,7 @@ module.exports=async(req,res)=>{
     throw Error('Operação desconhecida.');
   });
   if(op==='action'&&s.pending&&bridge()){await dispatch();s=(await load()).state;}
+  if(bridge()&&(op==='sheet'||(op==='move'&&s.battle?.finished))){try{await archiveToGit(s);}catch(e){console.warn(e.message);}}
   return json(200,{...publicState(s,u),challenge:s.challenge});
  }catch(e){return json(400,{error:typeof e.message==='string'&&e.message.length<240?e.message:'Erro no servidor.'});}
 };
