@@ -1,0 +1,47 @@
+{
+  "id": "4d44afc2-50b7-4b76-aac1-63384a00e83d",
+  "title": "O mapa e a escolha de treinamento",
+  "location": "Arredores de Floccesy — Unova",
+  "newScene": false,
+  "imagePrompt": "",
+  "blocks": [
+    {
+      "speaker": "narrator",
+      "text": "A conversa continua no alpendre. A umidade deixou as bordas do mapa ligeiramente onduladas, e Mara mantém a folha aberta sobre a bancada com a palma da mão. Enquanto o Jogador 1 examina o desenho e pergunta por um local de treinamento seguro, Davi ouve a pergunta do Jogador 2 sobre o Tepig. O mecânico deixa de mexer na cerca e se aproxima, mas permanece do lado de fora da bancada, evitando colocar as mãos sujas de graxa sobre o papel. O problema que trouxe vocês ao posto ainda está por esclarecer. Nenhuma das perguntas exige que abandonem o abrigo ou exponham seus parceiros ao perigo."
+    },
+    {
+      "speaker": "mara",
+      "text": "Existe uma alternativa que eu indicaria antes de mandar alguém procurar Pokémon selvagens. Conhecem a Floccesy Ranch? Ali há um treinamento supervisionado com Audino. O exercício pode ser repetido, e aquele Audino destinado ao treino não causa dano ao participante. É uma oportunidade de praticar sem depender do comportamento de um Pokémon encontrado no mato. Não confundam isso com uma garantia de segurança durante o trajeto até lá, nem suponham que todo Audino que encontrarem na região se comporte do mesmo jeito."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mara indica a referência da região no mapa, mantendo o papel orientado para permitir a leitura do Jogador 1. A representação ajuda a distinguir as vias de acesso da área rural, mas não informa o estado atual de cada passagem. O trecho junto ao córrego, onde termina a cerca do posto, merece uma observação separada. A pesquisadora não assinala ali um encontro, uma criatura ou uma ameaça específica: faltam informações para determinar a causa dos relatos. É possível estudar a região a partir dali, sem sair do alpendre. O mapa continua sobre a bancada, disponível para consulta."
+    },
+    {
+      "speaker": "mara",
+      "text": "Quanto ao nosso pedido de auxílio, a prioridade é compreender o que está acontecendo, não vencer uma batalha. Os relatos falam de Pokémon assustados nas proximidades do caminho de serviço. Isso pode justificar uma inspeção, mas não prova que algum deles seja agressivo. Se vocês preferirem treinar antes de ajudar, eu entendo. Se quiserem investigar primeiro, posso explicar o que sabemos e, mais importante, o que ainda não sabemos. Só não prometo que o caminho esteja desimpedido. Prefiro que ninguém saia daqui acreditando numa segurança que não pude verificar."
+    },
+    {
+      "speaker": "davi",
+      "text": "E sobre o meu Tepig: boa pergunta. Ele conhece Ember, que lança pequenas chamas; Smog, que envolve o adversário numa fumaça nociva; Defense Curl, que reforça sua defesa; e Tackle, a investida de contato. São recursos bem diferentes. Não é só escolher o golpe mais forte e esperar que funcione. Ele tem a habilidade Sheer Force. Isso favorece certos ataques que possuem efeitos adicionais, mas esses efeitos deixam de ocorrer quando a habilidade se aplica. Não vou antecipar o resultado de um combate nem dizer que uma estratégia é infalível."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Davi agacha-se perto do próprio parceiro, sem ordenar que ele demonstre um ataque. O Tepig permanece ao lado do mecânico, longe da bancada de madeira e do capim acumulado junto à cerca. A explicação esclarece por que o rapaz não considera apropriado testar movimentos de fogo ou liberar fumaça perto do posto de pesquisa. O Snivy do Jogador 1 e o Oshawott do Jogador 2 oferecem perspectivas distintas para um treino contra um parceiro de fogo, mas seus treinadores ainda não declararam que desejam combater. Nenhum movimento é executado, e não há motivo para alterar a situação de qualquer equipe."
+    },
+    {
+      "speaker": "davi",
+      "text": "Se quiserem, podemos fazer uma batalha de treino. A proposta continua aberta para qualquer um de vocês. Quem aceitar deve iniciar o desafio contra mim pelo painel de batalha do site e então escolher os movimentos por lá. Quem não quiser lutar pode continuar a conversar com Mara, observar ou decidir outra coisa. Não há obrigação de aceitar só porque eu expliquei minhas técnicas. Também não vou usar a discussão sobre uma suposta vitória como substituto do combate de verdade."
+    },
+    {
+      "speaker": "narrator",
+      "text": "O ruído da bomba de água volta a sobressair durante a pausa. A cerca continua desligada, a caixa de ferramentas permanece aberta e o mapa não precisa ser recolhido. Vocês obtiveram informações sobre uma alternativa de treinamento na região e sobre o repertório de Davi, sem assumir compromisso com nenhuma das duas possibilidades. O posto continua sendo o ponto de encontro. A investigação pode prosseguir pela conversa, pela análise do equipamento ou por uma saída deliberadamente planejada. A decisão de iniciar um treinamento, permanecer no abrigo ou explorar permanece individual; vocês podem coordenar suas escolhas, mas não precisam tomar a mesma decisão."
+    }
+  ],
+  "question": "Jogador 1: depois de consultar o mapa e ouvir Mara, prefere pedir detalhes sobre os relatos, planejar uma visita à fazenda, examinar o posto ou fazer outra coisa? Jogador 2: depois de conhecer os movimentos de Tepig, deseja aceitar o desafio de Davi no painel de batalha do site, continuar a conversa ou seguir outro plano? O que cada um faz?",
+  "sources": [
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/",
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/ImportantNPC/",
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/trainers/floccesytown/"
+  ]
+}
