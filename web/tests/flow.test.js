@@ -1,0 +1,60 @@
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+process.env.LOCAL_TEST='1';delete process.env.GITHUB_TOKEN;
+process.env.SESSION_SECRET=crypto.randomBytes(32).toString('hex');
+process.env.USER_HASHES=JSON.stringify(Object.fromEntries(['jogador1','jogador2'].map(u=>[u,'salt:'+crypto.scryptSync('test','salt',32).toString('hex')])));
+const handler=require('../api/index');
+const {validateAction,validateDecision}=require('../data/rules');
+const replies=new Map();
+global.fetch=async url=>{const id=String(url).match(/respostas\/([^/]+)\.json/)?.[1];return replies.has(id)?new Response(JSON.stringify(replies.get(id)),{status:200}):new Response('',{status:404});};
+async function call(op,body,cookie){
+  const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(o){this.data=o;}};
+  await handler({method:body===undefined?'GET':'POST',query:{op},headers:{cookie:cookie||''},body},res);return res;
+}
+function scene(id,extra={}){return {id,status:'accepted',title:'O encontro',location:'Aspertia City — Unova',newScene:false,blocks:[{speaker:'narrator',text:('O vento percorre as ruas e a pesquisadora mantém a atenção nos arredores. ').repeat(55)}],question:'O que fazem agora?',sources:[],...extra};}
+(async()=>{
+const a=(await call('login',{user:'jogador1',password:'test'})).headers['Set-Cookie'];
+const b=(await call('login',{user:'jogador2',password:'test'})).headers['Set-Cookie'];
+let s=(await call('state',undefined,a)).data;
+assert.equal(s.scene.location,'Aspertia City — Unova');assert.equal(s.players.jogador1.team[0].level,5);
+assert.throws(()=>validateAction('Ativo super Saiyajin'));assert.throws(()=>validateAction('Tento capturar um Mewtwo'));assert.equal(validateAction('Procuro informações sobre Mewtwo'),'Procuro informações sobre Mewtwo');
+const action=(cookie,text,state=s)=>call('action',{text,campaignId:state.campaignId,sceneId:state.scene.id},cookie);
+assert.equal((await action(a,'Tento capturar um Mewtwo')).code,422);
+assert.equal((await action(b,'Ativo super Saiyajin')).code,422);
+assert.equal((await call('state',undefined,a)).data.pending,null);
+assert.equal((await call('battle',{kind:'davi'},a)).code,400);
+assert.equal((await call('accept',{},b)).code,400);
+const canonical='  Pergunto a Mara sobre a saída.  ';
+let r=await action(b,canonical);assert.equal(r.code,200);assert.equal(r.data.ownAction,canonical);
+r=await action(a,'Quero resolver uma situação incerta.');assert.equal(r.code,200);let id=r.data.pending.id;
+assert.equal(JSON.parse(r.data.pending.comment.split('\n').slice(1).join('\n')).protocol,2);
+assert.equal((await call('state',undefined,a)).data.ownAction,'Quero resolver uma situação incerta.');
+replies.set(id,{id,status:'rejected',rejections:{jogador1:'Descreva uma ação concreta.'}});
+s=(await call('poll',{},a)).data;
+assert.equal(s.scene.id,'inicio');assert.equal(s.history.length,0);assert.equal(s.pending,null);assert.equal(s.actions.jogador1,false);assert.equal(s.actions.jogador2,true);assert(s.ownRejection.reason);
+assert.equal((await call('state',undefined,b)).data.ownRejection,null);
+assert.equal((await call('state',undefined,b)).data.ownAction,canonical);
+r=await action(a,'Desafio Davi para um treino.',s);assert.equal(r.code,200);id=r.data.pending.id;
+replies.set(id,scene(id,{battle:{player:'jogador1',opponent:'davi'}}));
+s=(await call('poll',{},a)).data;
+assert.equal(s.scene.id,id);assert.equal(s.sceneActions.jogador2,canonical);assert.equal(s.history.length,1);assert(s.battle.mine&&s.battle.options.length>0);assert.equal(s.ownRejection,null);
+let spectator=(await call('state',undefined,b)).data;assert(!spectator.battle.mine);assert.equal(spectator.battle.options.length,0);
+assert.equal((await action(b,'Observo o combate.',spectator)).code,400);
+for(let i=0;i<50&&!s.battle.finished;i++){const option=s.battle.options.find(o=>o.label==='Vine Whip')||s.battle.options[0];assert(option);r=await call('move',{campaignId:s.campaignId,battleId:s.battle.id,round:s.battle.round,choice:option.choice},a);assert.equal(r.code,200,r.data.error);s=r.data;}
+assert(s.battle.finished);assert.equal(s.battleLogs.length,1);
+r=await action(a,'Peço uma revanche a Davi.',s);assert.equal(r.code,200);
+r=await action(b,'Aguardo.',s);assert.equal(r.code,200);id=r.data.pending.id;
+replies.set(id,scene(id,{battle:{player:'jogador1',opponent:'davi'}}));
+let rejected=(await call('poll',{},a)).data;assert(rejected.pending.error.includes('Davi já batalhou'));assert.equal(rejected.battleLogs.length,1);
+assert.equal((await call('reset',{confirm:true,campaignId:s.campaignId},b)).code,400);
+const before=s.campaignId;
+r=await call('reset',{confirm:true,campaignId:before},a);assert.equal(r.code,200);s=r.data;
+assert.notEqual(s.campaignId,before);assert.equal(s.scene.id,'inicio');assert.equal(s.scene.location,'Aspertia City — Unova');assert.equal(s.history.length,0);assert.equal(s.battle,null);assert.equal(s.battleLogs.length,0);assert.equal(s.pending,null);assert.equal(s.actions.jogador2,false);assert.equal(s.players.jogador1.team[0].level,5);
+assert.equal((await call('state',undefined,b)).data.campaignId,s.campaignId);
+assert.equal((await call('poll',{},a)).data.scene.id,'inicio');
+assert.equal((await call('action',{text:'Teste antigo',sceneId:'inicio',campaignId:before},a)).code,400);
+const st={pending:{protocol:2,id:'x'},actions:{jogador1:'Minha fala canônica não pode ser repetida.',jogador2:'Espero.'},battleLogs:[]};
+assert.throws(()=>validateDecision(scene('x',{question:'Acesse o painel de batalha no site.'}),st),/misturou/);
+assert.throws(()=>validateDecision(scene('x',{question:'Minha fala canônica não pode ser repetida.'}),st),/repetiu/);
+assert.throws(()=>validateDecision(scene('x',{blocks:[{speaker:'jogador1',text:'Invenção'}]}),st),/falas inválidas/);
+console.log('PASS: abertura, validação imediata, rejeição sem avançar, declaração canônica, autorização do mestre, espectador, bloqueio de revanche, reset compartilhado e proteção de narração.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
