@@ -1,0 +1,27 @@
+{
+  "edition":"Blaze Black 2 Redux Complete v1.4.1",
+  "sources":[
+    {"title":"Documentação da edição e alterações gerais","url":"https://smilingzero.github.io/BlazeBlack2ReduxWiki/","note":"Base Complete 1.4.1; não usar como Classic."},
+    {"title":"Encontros selvagens e áreas","url":"https://smilingzero.github.io/BlazeBlack2ReduxWiki/genAreaPage/","note":"Agrupamento por área; conferir a tabela específica e as condições."},
+    {"title":"Treinadores em Floccesy Town","url":"https://smilingzero.github.io/BlazeBlack2ReduxWiki/trainers/floccesytown/","note":"Referência verificada para Tepig nível 11 com Sheer Force, Ember, Smog, Defense Curl e Tackle."},
+    {"title":"NPCs e serviços","url":"https://smilingzero.github.io/BlazeBlack2ReduxWiki/ImportantNPC/","note":"Documenta treinamento repetível de Audino na Floccesy Ranch (nível 5, ou 6 no Challenge)."},
+    {"title":"Guias e walkthrough","url":"https://pabbwiki.com/bbvw2r/info","note":"Fallback para progressão, encontros e treinadores."},
+    {"title":"Motor de batalha","url":"https://github.com/pkmn/ps","note":"Motor de simulação, Generation V; não equivale integralmente às mudanças de Redux."}
+  ],
+  "npcs":{
+    "mara":{"name":"Mara","color":"#65d7c4","portrait":"/portraits/mara.webp","description":"Pesquisadora de campo pragmática, escuta antes de falar."},
+    "davi":{"name":"Davi","color":"#f1ac6e","portrait":"/portraits/davi.webp","description":"Mecânico jovem, impaciente, protetor dos Pokémon."},
+    "elisa":{"name":"Elisa","color":"#bcadff","portrait":"/portraits/elisa.webp","description":"Guarda florestal reservada, atenta a detalhes."}
+  },
+  "players":{
+    "jogador1":{"name":"Jogador 1","team":[{"species":"Snivy","level":11,"ability":"Overgrow","moves":["Tackle","Vine Whip","Leer","Wrap"],"nature":"Hardy","evs":{"hp":0,"atk":0,"def":0,"spa":0,"spd":0,"spe":0},"ivs":{"hp":20,"atk":20,"def":20,"spa":20,"spd":20,"spe":20}}],"inventory":{"Potion":2,"Poké Ball":3}},
+    "jogador2":{"name":"Jogador 2","team":[{"species":"Oshawott","level":11,"ability":"Torrent","moves":["Tackle","Water Gun","Tail Whip","Focus Energy"],"nature":"Hardy","evs":{"hp":0,"atk":0,"def":0,"spa":0,"spd":0,"spe":0},"ivs":{"hp":20,"atk":20,"def":20,"spa":20,"spd":20,"spe":20}}],"inventory":{"Potion":2,"Poké Ball":3}}
+  },
+  "npcTeam":[{"species":"Tepig","level":11,"ability":"Sheer Force","moves":["Ember","Smog","Defense Curl","Tackle"],"nature":"Hardy","evs":{"hp":0,"atk":0,"def":0,"spa":0,"spd":0,"spe":0},"ivs":{"hp":20,"atk":20,"def":20,"spa":20,"spd":20,"spe":20}}],
+  "opening":{"id":"inicio","title":"O posto de campo","location":"Arredores de Floccesy — Unova","newScene":true,"image":"/portraits/campo.webp","blocks":[
+    {"speaker":"narrator","text":"Uma manhã úmida envolve o pequeno posto de pesquisa instalado junto a uma estrada de terra nos arredores de Floccesy. O vento traz cheiro de capim molhado, e o ruído dos seus Pokémon se mistura ao de uma velha bomba de água. Vocês chegaram juntos, convocados por um pedido de auxílio que não explicava exatamente o problema. No alpendre, uma mulher organiza mapas e anotações; um rapaz examina uma cerca eletrificada, desligada."},
+    {"speaker":"mara","text":"Vocês devem ser os treinadores que responderam ao aviso. Sou Mara. Recebemos relatos de Pokémon assustados perto do caminho de serviço. Não sabemos o que causou isso. Antes de entrarem no mato, gostaria de ouvir o que pretendem fazer."},
+    {"speaker":"davi","text":"Eu posso mostrar o equipamento. Se quiserem medir a força dos seus parceiros, tenho meu Tepig comigo. Mas não vamos assustar os bichos por diversão."},
+    {"speaker":"narrator","text":"A pesquisadora oferece um mapa sem marcar a região suspeita. Atrás dela, uma caixa de ferramentas está aberta. A cerca termina junto a um córrego estreito. Há tempo para conversar, analisar a situação, pedir uma batalha de treino ou seguir outro plano. Vocês não precisam escolher a mesma ação."}
+  ],"question":"O que cada um de vocês faz?"}
+}
