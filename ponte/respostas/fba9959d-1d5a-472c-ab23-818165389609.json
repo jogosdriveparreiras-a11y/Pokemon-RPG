@@ -1,0 +1,52 @@
+{
+  "id": "fba9959d-1d5a-472c-ab23-818165389609",
+  "title": "Ambições e limites do treinamento",
+  "location": "Arredores de Floccesy — Unova",
+  "newScene": false,
+  "imagePrompt": "",
+  "blocks": [
+    {
+      "speaker": "narrator",
+      "text": "O nome de Mewtwo interrompe a conversa sobre o trabalho de campo. A pesquisadora afasta a folha que estava organizando e olha para a bancada onde repousa o mapa. Capturar um Pokémon pressupõe encontrar o próprio Pokémon, e não há nenhum Mewtwo à vista no posto, no caminho de serviço ou junto à cerca. O desejo do Jogador 1 pode orientar uma investigação futura, mas não constitui por si só um encontro disponível. Naquele momento, não existe um alvo para o lançamento de uma Poké Ball. A tentativa não chega à etapa de captura, de modo que nenhuma esfera é consumida e nenhum integrante é acrescentado à equipe."
+    },
+    {
+      "speaker": "mara",
+      "text": "Mewtwo? É uma espécie sobre a qual existem registros, mas não consta entre os Pokémon registrados habitualmente nas imediações da fazenda de Floccesy. Se essa é a sua ambição, seria melhor começar reunindo informações. Há referências a Wellspring Cave em relatos sobre Mewtwo. É uma região diferente desta, e não posso garantir que esteja acessível a vocês, tampouco que encontrariam um exemplar apenas chegando lá. Não pretendo conduzir uma expedição com base numa associação que ainda temos de investigar."
+    },
+    {
+      "speaker": "narrator",
+      "text": "A resposta distingue uma pista de localização de uma confirmação de presença. Mara não marca Mewtwo no mapa do posto, porque não dispõe de observações locais que sustentem a indicação. A pesquisadora também não associa automaticamente o lendário aos relatos de Pokémon assustados. O fato de haver um problema sem causa conhecida não torna verdadeira qualquer hipótese sobre sua origem. A estrada úmida e o caminho que acompanha a cerca permanecem diante de vocês, sem uma mudança observável na situação. O assunto pode ser retomado mais tarde, mediante uma investigação que os treinadores escolham realizar."
+    },
+    {
+      "speaker": "davi",
+      "text": "Antes de pensar num oponente desses, vale lembrar o que aconteceu nos nossos treinos. Seu Snivy teve dificuldade com meu Tepig, mas no combate mais recente conseguiu vencer. Aquele resultado vale para aquela batalha. Não significa que todos os oponentes seguintes terão as mesmas condições, nem que vocês possam dispensar preparação. Se quiserem aproveitar o que aprenderam, podemos estudar as escolhas de movimentos ou praticar novamente. O combate que vocês concluíram não precisa ser repetido na narração."
+    },
+    {
+      "speaker": "narrator",
+      "text": "O Jogador 2, por sua vez, tenta ativar o chamado Super Saiyajin. Não há uma transformação correspondente entre as capacidades registradas de seu personagem, de Oshawott ou entre as regras de combate desta campanha. Portanto, a tentativa não produz uma mudança sobrenatural. Nenhum aumento de força, mudança de aparência, aura ou habilidade temporária é concedido. Tampouco se converte a declaração numa ação diferente por iniciativa do narrador: ela permanece como uma tentativa que não pode ser executada pelo sistema atual."
+    },
+    {
+      "speaker": "davi",
+      "text": "Não conheço uma técnica de treinador com esse nome. Se está procurando uma forma de ficar mais forte, precisamos saber o que pretende melhorar. Sua concentração durante um combate, a coordenação com seu Pokémon ou o conhecimento dos movimentos são coisas que podemos discutir e colocar em prática. Mas uma transformação que não corresponde às capacidades de vocês não vai acontecer só porque foi declarada."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mara retoma a atenção ao mapa. Ainda que ambos tenham apresentado objetivos que não podem ser concretizados naquele instante, não há necessidade de encerrar a investigação ou punir os personagens por isso. O posto oferece a possibilidade de transformar uma intenção ampla em uma ação concreta. O Jogador 1 pode procurar informações adicionais sobre espécies lendárias ou pedir uma explicação sobre as condições das áreas próximas. O Jogador 2 pode declarar uma ação compatível com o personagem e com sua equipe. Caso um deles queira colocar as capacidades do parceiro à prova, a alternativa disponível é iniciar um desafio contra Davi pelo painel de batalha do site, deixando que o motor determine o resultado. Nenhuma batalha nova foi iniciada nesta conversa."
+    },
+    {
+      "speaker": "mara",
+      "text": "Se a prioridade de vocês é treinamento, a fazenda de Floccesy também oferece um exercício supervisionado com Audino. Se a prioridade é descobrir o que assustou os Pokémon, ainda temos as observações da equipe de campo, o caminho de serviço e a cerca para examinar. Mas uma coisa de cada vez: vocês podem escolher objetivos diferentes e dizer qual será o próximo passo de cada um. Não precisam prometer que vão me ajudar, nem ir atrás de uma criatura que não está aqui."
+    },
+    {
+      "speaker": "narrator",
+      "text": "A conversa não muda o local em que vocês se encontram. A caixa de ferramentas de Davi continua aberta e a cerca permanece desligada. Os resultados de treinos anteriores continuam registrados conforme foram resolvidos pelo motor; nenhum deles é reencenado nem utilizado para deduzir novos atributos. O mapa está disponível para discussões sobre possíveis deslocamentos, mas nenhum dos personagens deixou o alpendre. Nenhum recurso foi gasto, nenhuma captura ocorreu e as equipes permanecem como estavam no início deste bloco de ações."
+    }
+  ],
+  "question": "Jogador 1: deseja investigar os registros sobre Mewtwo, planejar a preparação para uma futura expedição, treinar contra Davi no painel do site ou examinar o problema local? Jogador 2: qual ação concreta e compatível com suas capacidades deseja tentar agora? Vocês podem escolher livremente outras ações.",
+  "sources": [
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/",
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/legendary/",
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/wildareas/Floccesy_Ranch/",
+    "https://smilingzero.github.io/BlazeBlack2ReduxWiki/ImportantNPC/"
+  ]
+}
