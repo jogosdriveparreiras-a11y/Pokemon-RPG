@@ -1,5 +1,5 @@
 const crypto=require('node:crypto');
-const { get, put, BlobNotFoundError, BlobPreconditionFailedError }=require('@vercel/blob');
+const { get, head, put, BlobNotFoundError, BlobPreconditionFailedError }=require('@vercel/blob');
 const { Dex }=require('@pkmn/sim');
 const engine=require('../data/engine');
 const world=require('../data/world.json');
@@ -12,7 +12,7 @@ function initial(){return {version:1,players:clone(world.players),scene:clone(wo
 let memory=null;
 async function load(){
   if(process.env.LOCAL_TEST==='1')return {state:clone(memory||initial()),etag:String(memory?.version||0)};
-  try{const b=await get(PATH,{access:'private',useCache:false});if(b?.statusCode===200)return {state:JSON.parse(await new Response(b.stream).text()),etag:b.blob.etag};}
+  try{const b=await get(PATH,{access:'private',useCache:false});if(b?.statusCode===200){const meta=await head(PATH);const etag=meta.etag||b.blob.etag;if(!etag)throw Error('Armazenamento não retornou ETag.');return {state:JSON.parse(await new Response(b.stream).text()),etag};}}
   catch(e){if(!(e instanceof BlobNotFoundError))throw e;}
   return {state:initial(),etag:null};
 }
@@ -21,7 +21,7 @@ async function save(state,etag){
   if(process.env.LOCAL_TEST==='1'){if(String(memory?.version||0)!==etag)throw new BlobPreconditionFailedError();memory=clone(state);return;}
   await put(PATH,JSON.stringify(state),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{}),contentType:'application/json',cacheControlMaxAge:0});
 }
-async function mutate(fn){for(let i=0;i<5;i++){const {state,etag}=await load();const changed=await fn(state);if(!changed)return state;try{await save(state,etag);return state;}catch(e){if(!(e instanceof BlobPreconditionFailedError)&&!(String(e.message).includes('already exists')))throw e;}}throw Error('Conflito de atualização. Tente novamente.');}
+async function mutate(fn){for(let i=0;i<5;i++){const {state,etag}=await load();const changed=await fn(state);if(!changed)return state;try{await save(state,etag);return state;}catch(e){if(!(e instanceof BlobPreconditionFailedError)&&!(String(e.message).includes('already exists')))throw e;console.warn('State write conflict:',e.message,'etag present:',!!etag);}}throw Error('Conflito de atualização. Tente novamente.');}
 function sign(u){const p=Buffer.from(JSON.stringify({u,e:Date.now()+7*864e5})).toString('base64url');return p+'.'+crypto.createHmac('sha256',key()).update(p).digest('base64url');}
 function eq(a,b){const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y);}
 function auth(req){try{const t=(req.headers.cookie||'').match(/(?:^|;\s*)rpg_session=([^;]+)/)?.[1]||'';const [p,s]=t.split('.');if(!key()||!eq(s,crypto.createHmac('sha256',key()).update(p).digest('base64url')))return null;const o=JSON.parse(Buffer.from(p,'base64url'));return o.e>Date.now()&&USERS.includes(o.u)?o.u:null;}catch{return null;}}
